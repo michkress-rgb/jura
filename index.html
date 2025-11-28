@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚖️ JuraWortschatz | Dein Weg zum Jurastudium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-emoji">⚖️</div>
+        <div class="loading-text">JuraWortschatz wird geladen...</div>
+        <div class="loading-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <!-- Achievement Toast -->
+    <div class="achievement-toast" id="achievementToast">
+        <div class="achievement-icon">🏆</div>
+        <div class="achievement-content">
+            <div class="achievement-title" id="achievementTitle">Erfolg freigeschaltet!</div>
+            <div class="achievement-text" id="achievementText">Du hast einen Meilenstein erreicht!</div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">⚖️</span>
+                <span class="logo-text">JuraWortschatz</span>
+            </div>
+            <div class="header-stats">
+                <div class="stat-bubble">
+                    <span class="stat-icon">🔥</span>
+                    <span class="stat-value" id="streakCount">0</span>
+                    <span class="stat-label">Tage</span>
+                </div>
+                <div class="stat-bubble">
+                    <span class="stat-icon">⭐</span>
+                    <span class="stat-value" id="xpCount">0</span>
+                    <span class="stat-label">XP</span>
+                </div>
+                <div class="stat-bubble">
+                    <span class="stat-icon">📚</span>
+                    <span class="stat-value" id="masteredCount">0</span>
+                    <span class="stat-label">Gelernt</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Category Selection Panel -->
+            <div class="panel" id="categoryPanel">
+                <div class="panel-header">
+                    <h2 class="panel-title">📖 Wähle dein Lerngebiet</h2>
+                    <p class="panel-subtitle">Klicke auf einen Bereich, um mit dem Lernen zu beginnen</p>
+                </div>
+                
+                <div class="category-grid" id="categoryGrid">
+                    <!-- Categories will be generated dynamically -->
+                </div>
+
+                <div class="start-section" id="startSection" style="display: none;">
+                    <div class="selected-info">
+                        <span class="selected-label">Ausgewählt:</span>
+                        <span class="selected-category" id="selectedCategoryName"></span>
+                        <span class="selected-count" id="selectedWordCount"></span>
+                    </div>
+                    <button class="start-btn" onclick="startLearning()">
+                        🚀 Lernen starten!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="nav-tabs" id="navTabs" style="display: none;">
+                <button class="nav-tab active" data-tab="flashcards">
+                    <span class="nav-icon">🎴</span>
+                    <span class="nav-text">Karteikarten</span>
+                </button>
+                <button class="nav-tab" data-tab="quiz">
+                    <span class="nav-icon">❓</span>
+                    <span class="nav-text">Quiz</span>
+                </button>
+                <button class="nav-tab" data-tab="match">
+                    <span class="nav-icon">🎯</span>
+                    <span class="nav-text">Zuordnen</span>
+                </button>
+                <button class="nav-tab" data-tab="wordlist">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Wortliste</span>
+                </button>
+                <button class="nav-tab" data-tab="stats">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Statistik</span>
+                </button>
+                <button class="nav-tab" data-tab="categories">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Bereiche</span>
+                </button>
+            </nav>
+
+            <!-- Flashcards Panel -->
+            <div class="panel" id="flashcardsPanel" style="display: none;">
+                <div class="filter-row">
+                    <button class="filter-btn active" data-filter="due">📅 Fällig</button>
+                    <button class="filter-btn" data-filter="new">🆕 Neue</button>
+                    <button class="filter-btn" data-filter="learning">📖 Lernen</button>
+                    <button class="filter-btn" data-filter="mastered">🏆 Gemeistert</button>
+                    <button class="filter-btn" data-filter="all">📚 Alle</button>
+                </div>
+
+                <div class="queue-info">
+                    <span id="queuePosition">0</span> / <span id="queueTotal">0</span> in der Warteschlange
+                </div>
+
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard" onclick="flipCard()">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front">
+                                <div class="card-category" id="cardCategory"></div>
+                                <div class="card-word" id="cardFront"></div>
+                                <div class="card-hint">Klicken zum Umdrehen</div>
+                            </div>
+                            <div class="flashcard-back">
+                                <div class="card-definition" id="cardBack"></div>
+                                <div class="card-example" id="cardExample"></div>
+                                <div class="card-legal-ref" id="cardLegalRef"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mastery-indicator" id="masteryIndicator">
+                    <div class="mastery-dot" data-level="0"></div>
+                    <div class="mastery-dot" data-level="1"></div>
+                    <div class="mastery-dot" data-level="2"></div>
+                    <div class="mastery-dot" data-level="3"></div>
+                    <div class="mastery-dot" data-level="4"></div>
+                </div>
+
+                <div class="rating-buttons" id="ratingButtons">
+                    <button class="rating-btn hard" onclick="rateWord(0)">
+                        <span class="rating-emoji">😓</span>
+                        <span class="rating-text">Nochmal</span>
+                    </button>
+                    <button class="rating-btn medium" onclick="rateWord(1)">
+                        <span class="rating-emoji">🤔</span>
+                        <span class="rating-text">Schwer</span>
+                    </button>
+                    <button class="rating-btn good" onclick="rateWord(2)">
+                        <span class="rating-emoji">😊</span>
+                        <span class="rating-text">Gut</span>
+                    </button>
+                    <button class="rating-btn easy" onclick="rateWord(3)">
+                        <span class="rating-emoji">🎉</span>
+                        <span class="rating-text">Leicht</span>
+                    </button>
+                </div>
+
+                <div class="action-row">
+                    <button class="action-btn" onclick="skipWord()">
+                        ⏭️ Überspringen
+                    </button>
+                    <button class="action-btn" onclick="shuffleQueue()">
+                        🔀 Mischen
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Panel -->
+            <div class="panel" id="quizPanel" style="display: none;">
+                <div class="filter-row">
+                    <button class="filter-btn active" data-quiz-type="de-def">🇩🇪 → Definition</button>
+                    <button class="filter-btn" data-quiz-type="def-de">Definition → 🇩🇪</button>
+                </div>
+
+                <div class="quiz-score">
+                    <span class="quiz-correct" id="quizCorrect">0</span> / <span class="quiz-total" id="quizTotal">0</span> richtig
+                </div>
+
+                <div class="quiz-question" id="quizQuestion">
+                    Wähle eine Antwort...
+                </div>
+
+                <div class="quiz-options" id="quizOptions">
+                    <!-- Options will be generated -->
+                </div>
+
+                <div class="action-row" style="margin-top: 24px;">
+                    <button class="action-btn" onclick="nextQuizQuestion()">
+                        ➡️ Nächste Frage
+                    </button>
+                </div>
+            </div>
+
+            <!-- Match Panel -->
+            <div class="panel" id="matchPanel" style="display: none;">
+                <div class="match-score">
+                    Paare gefunden: <span id="matchScore">0</span> / <span id="matchTotal">6</span>
+                </div>
+
+                <div class="match-container">
+                    <div class="match-column">
+                        <div class="match-column-title german">🇩🇪 Deutsch</div>
+                        <div id="matchGerman">
+                            <!-- Match items will be generated -->
+                        </div>
+                    </div>
+                    <div class="match-column">
+                        <div class="match-column-title definition">📖 Definition</div>
+                        <div id="matchDefinition">
+                            <!-- Match items will be generated -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="match-result" id="matchResult"></div>
+
+                <div class="action-row" style="margin-top: 24px;">
+                    <button class="action-btn" onclick="newMatchGame()">
+                        🔄 Neues Spiel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Word List Panel -->
+            <div class="panel" id="wordListPanel" style="display: none;">
+                <input type="text" class="word-list-search" placeholder="🔍 Wort suchen..." id="wordSearch" oninput="filterWordList()">
+                
+                <div class="filter-row">
+                    <button class="filter-btn active" data-list-filter="all">Alle</button>
+                    <button class="filter-btn" data-list-filter="0">🔴 Neu</button>
+                    <button class="filter-btn" data-list-filter="1">🟠 Gesehen</button>
+                    <button class="filter-btn" data-list-filter="2">🟡 Lernend</button>
+                    <button class="filter-btn" data-list-filter="3">🟢 Vertraut</button>
+                    <button class="filter-btn" data-list-filter="4">🔵 Gemeistert</button>
+                </div>
+
+                <table class="word-table">
+                    <thead>
+                        <tr>
+                            <th>Begriff</th>
+                            <th>Definition</th>
+                            <th>Stufe</th>
+                            <th>Kategorie</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wordTableBody">
+                        <!-- Words will be generated -->
+                    </tbody>
+                </table>
+
+                <div class="word-list-pagination" id="wordListPagination">
+                    <!-- Pagination will be generated -->
+                </div>
+            </div>
+
+            <!-- Stats Panel -->
+            <div class="panel" id="statsPanel" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card rainbow">
+                        <div class="stat-card-icon">🔥</div>
+                        <div class="stat-card-value" id="statsStreak">0</div>
+                        <div class="stat-card-label">Tage-Serie</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon">📚</div>
+                        <div class="stat-card-value" id="statsTotalReviews">0</div>
+                        <div class="stat-card-label">Wiederholungen</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon">🎯</div>
+                        <div class="stat-card-value" id="statsAccuracy">0%</div>
+                        <div class="stat-card-label">Genauigkeit</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon">⭐</div>
+                        <div class="stat-card-value" id="statsMastered">0</div>
+                        <div class="stat-card-label">Gemeistert</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">📈 Aktivität der letzten 30 Tage</div>
+                    <canvas id="activityChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">🎨 Fortschritt nach Kategorie</div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">⚙️ Einstellungen</div>
+                    <div class="settings-row">
+                        <span class="settings-label">Tagesziel:</span>
+                        <input type="number" class="settings-input" id="dailyGoalInput" value="20" min="5" max="100">
+                        <span class="settings-unit">Wörter</span>
+                        <button class="settings-btn" onclick="updateDailyGoal()">Speichern</button>
+                    </div>
+                    <div class="settings-row">
+                        <span class="settings-label">Prüfungsdatum:</span>
+                        <input type="date" class="settings-input" id="examDateInput">
+                        <button class="settings-btn" onclick="updateExamDate()">Speichern</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar" style="display: none;">
+            <!-- Daily Goal -->
+            <div class="goal-widget">
+                <div class="goal-header">
+                    <div class="goal-title">🎯 Tagesziel</div>
+                    <div class="goal-percent" id="goalPercent">0%</div>
+                </div>
+                <div class="goal-bar">
+                    <div class="goal-fill" id="goalFill" style="width: 0%"></div>
+                </div>
+                <div class="goal-text" id="goalProgress">0 / 20 Wörter</div>
+                <div class="goal-text" id="goalMessage" style="margin-top: 8px; opacity: 0.9;"></div>
+            </div>
+
+            <!-- Exam Countdown -->
+            <div class="exam-widget">
+                <div class="exam-title">📅 Bis zur Prüfung</div>
+                <div class="exam-days" id="daysLeft">---</div>
+                <div class="exam-label">Tage noch!</div>
+            </div>
+
+            <!-- Level Progress -->
+            <div class="level-widget">
+                <div class="level-header">
+                    <span class="level-title">🏅 Dein Level</span>
+                    <span class="level-number" id="userLevel">1</span>
+                </div>
+                <div class="level-bar">
+                    <div class="level-fill" id="levelFill" style="width: 0%"></div>
+                </div>
+                <div class="level-text" id="levelProgress">0 / 100 XP</div>
+                <div class="level-rank" id="levelRank">Rechtsstudent</div>
+            </div>
+
+            <!-- Distribution -->
+            <div class="dist-widget">
+                <div class="dist-title">📊 Wortverteilung</div>
+                <div class="dist-bar" id="distributionBar">
+                    <!-- Segments will be generated -->
+                </div>
+                <div class="dist-legend">
+                    <div class="dist-legend-item">
+                        <div class="dist-dot" style="background: var(--level-0)"></div>
+                        <div class="dist-count" id="distNew">0</div>
+                        <div>Neu</div>
+                    </div>
+                    <div class="dist-legend-item">
+                        <div class="dist-dot" style="background: var(--level-1)"></div>
+                        <div class="dist-count" id="distSeen">0</div>
+                        <div>Gesehen</div>
+                    </div>
+                    <div class="dist-legend-item">
+                        <div class="dist-dot" style="background: var(--level-2)"></div>
+                        <div class="dist-count" id="distLearning">0</div>
+                        <div>Lernend</div>
+                    </div>
+                    <div class="dist-legend-item">
+                        <div class="dist-dot" style="background: var(--level-3)"></div>
+                        <div class="dist-count" id="distFamiliar">0</div>
+                        <div>Vertraut</div>
+                    </div>
+                    <div class="dist-legend-item">
+                        <div class="dist-dot" style="background: var(--level-4)"></div>
+                        <div class="dist-count" id="distMastered">0</div>
+                        <div>Gemeistert</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Encouragement -->
+            <div class="encourage-widget" id="encouragementPanel">
+                <div class="encourage-icon" id="encouragementIcon">💪</div>
+                <div class="encourage-text" id="encouragementText">Jedes Wort bringt dich deinem Jurastudium näher!</div>
+            </div>
+
+            <!-- Activity Heatmap -->
+            <div class="heatmap-widget">
+                <div class="heatmap-title">🗓️ Letzte 4 Wochen</div>
+                <div class="heatmap-grid" id="heatmapGrid">
+                    <!-- Days will be generated -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+
+    <!-- Vocabulary Data -->
+    <script src="vocabulary.js"></script>
+
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
